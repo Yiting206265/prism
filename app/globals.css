@@ -429,6 +429,8 @@ body {
 }
 
 .hero-banner-img {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -504,6 +506,45 @@ body {
   margin-bottom: 2.1rem;
 }
 
+.hero-briefing {
+  margin: 0 0 1.15rem;
+}
+
+.hero-briefing-row {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  flex-wrap: wrap;
+}
+
+.hero-briefing-btn {
+  appearance: none;
+  border: none;
+  cursor: pointer;
+  font-family: var(--display);
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #111;
+  background: #f0f0fa;
+  border-radius: 999px;
+  padding: 0.55rem 0.95rem;
+}
+
+.hero-briefing-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.hero-briefing-error {
+  margin: 0.55rem 0 0;
+  font-family: var(--sans);
+  font-size: 0.88rem;
+  line-height: 1.4;
+  color: #f0c4b0;
+}
+
 .hero-banner-stats {
   display: flex;
   gap: 2.4rem;
@@ -557,6 +598,7 @@ body {
     font-size: clamp(1.7rem, 9vw, 2.2rem);
     margin-bottom: 0.75rem;
   }
+  .hero-briefing { margin: 0.15rem 0 0.75rem; }
   .hero-banner-stats {
     gap: 1rem;
     padding-top: 0.7rem;
@@ -944,6 +986,7 @@ body {
 .action-btn.listen-btn.speaking { color: var(--text-primary); }
 
 .action-btn.listen-btn:disabled { opacity: 0.6; cursor: wait; }
+.action-btn.listen-btn.limited:disabled { cursor: not-allowed; }
 
 /* ── Paper cover ─────────────────────────── */
 .paper-cover-frame {
@@ -952,6 +995,9 @@ body {
   aspect-ratio: 16 / 9;
   overflow: hidden;
   background: #000;
+  /* A loading figure must not stretch this box. Flex/grid items default to
+     min-height: auto, which treats the image's intrinsic size as a minimum. */
+  min-height: 0;
 }
 
 .paper-card-featured .paper-cover-frame {
@@ -959,7 +1005,10 @@ body {
 }
 
 .paper-cover-img,
-.paper-cover-placeholder {
+.paper-cover-placeholder,
+.paper-cover-img-btn {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   display: block;
@@ -968,12 +1017,9 @@ body {
 }
 
 /* Overlays the <img> while it loads underneath, then is removed. */
-.paper-cover-placeholder { position: absolute; inset: 0; background: #111; }
+.paper-cover-placeholder { background: #111; }
 
 .paper-cover-img-btn {
-  display: block;
-  width: 100%;
-  height: 100%;
   padding: 0;
   border: none;
   background: none;
@@ -1041,7 +1087,7 @@ body {
   display: flex;
   flex-direction: column;
   gap: 0.6rem;
-  padding: 2.5rem 0 3rem;
+  padding: 0 0 3rem;
   border-bottom: 1px solid var(--border);
 }
 
@@ -1057,7 +1103,16 @@ body {
   flex-direction: column;
   gap: 0.55rem;
   border: none;
-  padding: 1.5rem 0;
+  padding: 0 0 1.5rem;
+}
+
+.skeleton-cover {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+}
+
+.skeleton-cover-featured {
+  aspect-ratio: 3 / 1;
 }
 
 @media (max-width: 900px) {
@@ -1486,13 +1541,16 @@ body {
 
 /* ── Mobile ──────────────────────────────── */
 @media (max-width: 640px) {
-  html { overflow-x: hidden; scroll-padding-top: 56px; }
+  /* clip does not turn the page into a scroll container the way hidden does,
+     which was letting the address bar and late-loading content fight the scroll. */
+  html { overflow-x: clip; scroll-padding-top: 56px; }
   .header-inner { height: 48px; }
   .cat-strip { scroll-margin-top: 56px; }
 
   .paper-card-featured { padding-bottom: 2.25rem; }
   .paper-card-featured .paper-content { padding: 1.5rem 0 0; }
-  .paper-card-featured .paper-cover-frame { aspect-ratio: 16 / 9; }
+  .paper-card-featured .paper-cover-frame,
+  .skeleton-cover-featured { aspect-ratio: 16 / 9; }
 
   /* Negative desktop margin was clipping the first letter of titles/actions. */
   .paper-card-grid .paper-content {

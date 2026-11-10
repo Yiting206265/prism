@@ -34,12 +34,30 @@ export function groqLimit(): number {
   return envInt('GROQ_MAX_PER_DAY', 80);
 }
 
+/**
+ * Shared ceiling for Cloudflare Workers AI (Maya/Theo voice + Flux covers).
+ * The free pool is 10,000 neurons/day. Staying under it means a request is
+ * refused here instead of running into paid overage.
+ */
+export function neuronCap(): number {
+  return envInt('VOICE_NEURON_CAP', 8000);
+}
+
+/** @cf/deepgram/aura-2-en: 2727.27 neurons per 1,000 characters. */
+const AURA_NEURONS_PER_1K = 2727.27;
+
+/** High estimate for one Flux schnell cover, so covers cannot quietly pass the cap. */
+export const COVER_NEURONS = 100;
+
+export const VOICE_LIMIT_MESSAGE = 'Limit exceeded. Try again tomorrow.';
+
 type QuotaFile = {
   day: string;
   total: number;
   ips: Record<string, number>;
   cfCover: number;
   groq: number;
+  neurons: number;
 };
 
 function quotaPath(): string {
@@ -48,7 +66,7 @@ function quotaPath(): string {
 
 function readQuota(): QuotaFile {
   const day = todayUTC();
-  const empty: QuotaFile = { day, total: 0, ips: {}, cfCover: 0, groq: 0 };
+  const empty: QuotaFile = { day, total: 0, ips: {}, cfCover: 0, groq: 0, neurons: 0 };
   try {
     if (!existsSync(quotaPath())) return empty;
     const data = JSON.parse(readFileSync(quotaPath(), 'utf8')) as Partial<QuotaFile>;
@@ -59,6 +77,7 @@ function readQuota(): QuotaFile {
       ips: data.ips && typeof data.ips === 'object' ? data.ips : {},
       cfCover: Number(data.cfCover) || 0,
       groq: Number(data.groq) || 0,
+      neurons: Number(data.neurons) || 0,
     };
   } catch {
     return empty;
@@ -95,14 +114,65 @@ export function takeListenSlot(ip: string): QuotaDenial | null {
   return null;
 }
 
+/** Give back a Listen slot when speech was refused before any billed call. */
+export function releaseListenSlot(ip: string): void {
+  const q = readQuota();
+  q.total = Math.max(0, q.total - 1);
+  const used = q.ips[ip] ?? 0;
+  if (used <= 1) delete q.ips[ip];
+  else q.ips[ip] = used - 1;
+  writeQuota(q);
+}
+
+export function auraNeurons(chars: number): number {
+  if (chars <= 0) return 0;
+  return Math.ceil((chars / 1000) * AURA_NEURONS_PER_1K);
+}
+
+/**
+ * Reserve neurons for one Workers AI call. Returns false when this call
+ * would pass the daily ceiling — the caller must not contact Cloudflare.
+ */
+export function reserveNeurons(cost: number): boolean {
+  const cap = neuronCap();
+  if (cap === 0) return false;
+  const amount = Math.max(0, Math.ceil(cost));
+  const q = readQuota();
+  if (q.neurons + amount > cap) return false;
+  q.neurons += amount;
+  writeQuota(q);
+  return true;
+}
+
+export function refundNeurons(cost: number): void {
+  const amount = Math.max(0, Math.ceil(cost));
+  const q = readQuota();
+  q.neurons = Math.max(0, q.neurons - amount);
+  writeQuota(q);
+}
+
+/** A real Cloudflare quota error: stop further calls for the rest of the UTC day. */
+export function pinNeurons(): void {
+  const q = readQuota();
+  q.neurons = Math.max(q.neurons, neuronCap());
+  writeQuota(q);
+}
+
+export function isNeuronLimitError(status: number, body: string): boolean {
+  if (status === 429) return true;
+  return /neuron|quota|billing|allocation|exhausted/i.test(body);
+}
+
 /** True if a Cloudflare Flux cover generation is allowed. */
 export function takeCfCoverSlot(): boolean {
   const max = cfCoverLimit();
   if (max === 0) return false;
   const q = readQuota();
   if (q.cfCover >= max) return false;
-  q.cfCover += 1;
-  writeQuota(q);
+  if (!reserveNeurons(COVER_NEURONS)) return false;
+  const next = readQuota();
+  next.cfCover += 1;
+  writeQuota(next);
   return true;
 }
 

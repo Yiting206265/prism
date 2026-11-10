@@ -210,7 +210,8 @@ export async function GET(request: NextRequest) {
     }
 
     const cfModel = ALLOWED_MODELS[modelKey] ?? ALLOWED_MODELS['flux-1-schnell'];
-    const { takeCfCoverSlot, takeGroqSlot } = await import('@/lib/listenQuota');
+    const { takeCfCoverSlot, takeGroqSlot, refundNeurons, pinNeurons, isNeuronLimitError, COVER_NEURONS } =
+      await import('@/lib/listenQuota');
 
     // Step 1: Groq → evocative visual prompt (used only for the AI-generation
     // fallback below, when the paper has no usable arXiv HTML figure). Any
@@ -285,6 +286,7 @@ Output only the image generation prompt, as one clean paragraph.`,
     // taking it any earlier also spends quota on requests that end up served
     // from cache, and once it's gone every cover drops to slow Pollinations.
     if (process.env.CF_ACCOUNT_ID && process.env.CF_API_TOKEN && takeCfCoverSlot()) {
+      let owed = true;
       try {
         const cfRes = await fetch(
           `https://api.cloudflare.com/client/v4/accounts/${process.env.CF_ACCOUNT_ID}/ai/run/${cfModel}`,
@@ -308,12 +310,19 @@ Output only the image generation prompt, as one clean paragraph.`,
             const base64 = cfData?.result?.image as string | undefined;
             if (base64) buffer = Buffer.from(base64, 'base64');
           }
+          if (buffer) owed = false;
         } else {
           const err = await cfRes.text();
+          if (isNeuronLimitError(cfRes.status, err)) {
+            pinNeurons();
+            owed = false;
+          }
           console.warn('[cover] CF AI unavailable, falling back:', err.slice(0, 120));
         }
       } catch (e) {
         console.warn('[cover] CF AI error, falling back:', e instanceof Error ? e.message : e);
+      } finally {
+        if (owed) refundNeurons(COVER_NEURONS);
       }
     }
 

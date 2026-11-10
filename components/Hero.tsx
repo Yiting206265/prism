@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import BriefingPlayer from './BriefingPlayer';
 
 function useCountUp(target: number, durationMs = 900) {
   const [value, setValue] = useState(0);
@@ -51,6 +52,12 @@ function HeroStat({
   );
 }
 
+interface BriefingPaper {
+  id: string;
+  title: string;
+  abstract: string;
+}
+
 interface Props {
   categoryCode: string;
   categoryLabel: string;
@@ -62,6 +69,9 @@ interface Props {
   categoriesLiveLabel: string;
   statsLoading: boolean;
   asOf?: string | null;
+  feedDate: string | null;
+  papers: BriefingPaper[];
+  papersReady: boolean;
 }
 
 function formatToday(asOf?: string | null) {
@@ -85,6 +95,9 @@ export default function Hero({
   categoriesLiveLabel,
   statsLoading,
   asOf,
+  feedDate,
+  papers,
+  papersReady,
 }: Props) {
   return (
     <section className="hero-banner" aria-label="Today's research briefing">
@@ -118,6 +131,15 @@ export default function Hero({
           <h1 className="hero-banner-headline">
             {categoryLabel}
           </h1>
+
+          <BriefingPlayer
+            categoryCode={categoryCode}
+            categoryLabel={categoryLabel}
+            sourceLabel={sourceLabel}
+            feedDate={feedDate}
+            papers={papers}
+            ready={papersReady}
+          />
 
           <div className="hero-banner-stats">
             <HeroStat

@@ -1,6 +1,7 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
+import { beginPlayback, endPlayback } from '@/lib/playback';
 
 import type { Paper } from '@/lib/providers/types';
 export type { Paper };
@@ -59,6 +60,9 @@ export default function PaperCard({ paper, index, variant = 'grid', onSummarized
   const cardRef = useRef<HTMLElement>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
+  const stopSpeechRef = useRef<() => void>(() => {});
+  const stopListen = useCallback(() => stopSpeechRef.current(), []);
+
   function stopSpeech() {
     const audio = audioRef.current;
     if (audio) {
@@ -67,10 +71,13 @@ export default function PaperCard({ paper, index, variant = 'grid', onSummarized
       if (activeSpeech?.audio === audio) activeSpeech = null;
     }
     setSpeechState('idle');
+    endPlayback(stopListen);
   }
+  stopSpeechRef.current = stopSpeech;
 
   useEffect(() => {
     return () => {
+      endPlayback(stopListen);
       const audio = audioRef.current;
       if (audio) {
         audio.pause();
@@ -165,10 +172,11 @@ export default function PaperCard({ paper, index, variant = 'grid', onSummarized
       return;
     }
 
-    activeSpeech?.stop();
-
     const text = (sumState === 'done' && summary ? summary : paper.abstract).trim();
     if (!text) return;
+
+    activeSpeech?.stop();
+    beginPlayback(stopListen);
 
     // Unlock audio on the click itself so Safari will still play after the
     // TTS request returns (featured cards wait longer because of CF load).
@@ -330,13 +338,13 @@ export default function PaperCard({ paper, index, variant = 'grid', onSummarized
         </button>
 
         <button
-          className={`action-btn listen-btn${speechState !== 'idle' ? ' speaking' : ''}`}
+          className={`action-btn listen-btn${speechState !== 'idle' ? ' speaking' : ''}${listenLimit ? ' limited' : ''}`}
           onClick={handleListen}
           disabled={speechState === 'loading' || listenLimit}
-          title={listenLimit ? 'Daily listen limit reached' : undefined}
+          title={listenLimit ? 'Limit exceeded' : undefined}
         >
           {listenLimit
-            ? 'Limit'
+            ? 'Limit exceeded'
             : speechState === 'loading'
             ? 'Listen…'
             : speechState === 'speaking'

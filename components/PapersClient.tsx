@@ -25,6 +25,7 @@ function SkeletonList() {
   return (
     <div className="skeleton-list">
       <div className="skeleton-card-featured">
+        <div className="skeleton-block skeleton-cover skeleton-cover-featured" />
         <div className="skeleton-block sk-title" style={{ width: '85%' }} />
         <div className="skeleton-block sk-title-2" style={{ width: '60%' }} />
         <div className="skeleton-block sk-meta" style={{ marginTop: '0.6rem' }} />
@@ -34,6 +35,7 @@ function SkeletonList() {
       <div className="skeleton-grid">
         {Array.from({ length: 6 }).map((_, i) => (
           <div key={i} className="skeleton-card-grid">
+            <div className="skeleton-block skeleton-cover" style={{ animationDelay: `${i * 60}ms` }} />
             <div className="skeleton-block sk-title" style={{ animationDelay: `${i * 60}ms` }} />
             <div className="skeleton-block sk-meta" style={{ animationDelay: `${i * 60 + 80}ms` }} />
             <div className="skeleton-block sk-line" style={{ animationDelay: `${i * 60 + 120}ms` }} />
@@ -239,6 +241,9 @@ export default function PapersClient() {
         categoriesLiveLabel="Categories live"
         statsLoading={displayStatsLoading}
         asOf={asOf}
+        feedDate={date}
+        papers={papers.slice(0, 4)}
+        papersReady={!isLoading && papers.length > 1}
       />
 
       <CategorySelector
@@ -247,6 +252,7 @@ export default function PapersClient() {
         counts={displayCounts}
         countsLoading={date ? dateStatsLoading : statsLoading}
         date={date}
+        holdOpen={isLoading}
       />
 
       <div className="papers-section">
