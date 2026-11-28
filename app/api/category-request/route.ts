@@ -99,14 +99,11 @@ export async function POST(request: NextRequest) {
 
   const origin = request.headers.get('origin') || request.nextUrl.origin;
   const emailed = await sendToInbox(entry, origin);
-  const saved = await saveLocal(entry);
+  await saveLocal(entry);
   if (!emailed.ok) {
     console.error('[category-request] email failed:', emailed.message);
-    if (!saved) {
-      return NextResponse.json({ error: 'Could not send that request.' }, { status: 502 });
-    }
     return NextResponse.json(
-      { error: 'Could not send that request. Try again in a moment.' },
+      { error: emailed.message || 'Could not send that request.' },
       { status: 502 }
     );
   }
@@ -141,6 +138,10 @@ async function sendToInbox(
     });
     if (!error) return { ok: true };
     console.error('[category-request] resend error:', error);
+    const message = error && typeof error === 'object' && 'message' in error
+      ? String(error.message)
+      : 'Resend rejected the email.';
+    return { ok: false, message };
   }
 
   const form = new FormData();
