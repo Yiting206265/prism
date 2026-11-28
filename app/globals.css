@@ -259,9 +259,9 @@ body {
 .cat-current-name {
   overflow: hidden;
   font-family: var(--display);
-  font-size: 0.76rem;
+  font-size: 0.84rem;
   font-weight: 500;
-  letter-spacing: 0.15em;
+  letter-spacing: 0.14em;
   line-height: 1.2;
   text-overflow: ellipsis;
   text-transform: uppercase;
@@ -279,9 +279,9 @@ body {
   background: transparent;
   cursor: pointer;
   font-family: var(--display);
-  font-size: 0.62rem;
+  font-size: 0.7rem;
   font-weight: 500;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--text-muted);
   transition: color 0.18s ease;
@@ -327,18 +327,18 @@ body {
 
 .cat-group-lbl {
   font-family: var(--display);
-  font-size: 0.62rem;
+  font-size: 0.7rem;
   font-weight: 500;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--text-muted);
-  width: 4.5rem;
+  width: 5.1rem;
   flex-shrink: 0;
 }
 
 .cat-btn {
   font-family: var(--mono);
-  font-size: 0.62rem;
+  font-size: 0.74rem;
   letter-spacing: 0.02em;
   background: transparent;
   border: none;
@@ -373,8 +373,8 @@ body {
     padding: 0 1rem;
   }
   .cat-current { gap: 0.45rem; }
-  .cat-current-name { font-size: 0.68rem; letter-spacing: 0.1em; }
-  .cat-expand-btn { font-size: 0.56rem; letter-spacing: 0.1em; }
+  .cat-current-name { font-size: 0.76rem; letter-spacing: 0.1em; }
+  .cat-expand-btn { font-size: 0.64rem; letter-spacing: 0.1em; }
   .cat-strip-inner { padding: 0.75rem 1rem 1rem; gap: 0.28rem; }
   .cat-row {
     flex-direction: row;
@@ -384,8 +384,8 @@ body {
     padding: 0;
   }
   .cat-group-lbl {
-    width: 4.15rem;
-    font-size: 0.56rem;
+    width: 4.5rem;
+    font-size: 0.64rem;
     letter-spacing: 0.1em;
     padding-top: 0.28rem;
     line-height: 1.3;
@@ -404,7 +404,7 @@ body {
   }
 
   .cat-btn {
-    font-size: 0.7rem;
+    font-size: 0.78rem;
     padding: 0.18rem 0;
     white-space: nowrap;
     flex: 0 0 auto;
@@ -633,7 +633,7 @@ body {
 
 .papers-count-badge {
   font-family: var(--display);
-  font-size: 0.7rem;
+  font-size: 0.78rem;
   font-weight: 400;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -650,9 +650,9 @@ body {
 .date-clear-btn,
 .date-picker {
   font-family: var(--display);
-  font-size: 0.7rem;
+  font-size: 0.78rem;
   font-weight: 500;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.11em;
   text-transform: uppercase;
   padding: 0.4rem 0.7rem;
   border: none;
