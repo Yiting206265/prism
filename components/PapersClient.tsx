@@ -241,9 +241,6 @@ export default function PapersClient() {
         categoriesLiveLabel="Categories live"
         statsLoading={displayStatsLoading}
         asOf={asOf}
-        feedDate={date}
-        papers={papers.slice(0, 4)}
-        papersReady={!isLoading && papers.length > 1}
       />
 
       <CategorySelector
@@ -258,7 +255,6 @@ export default function PapersClient() {
       <div className="papers-section">
         <div className="papers-header">
           <div className="papers-title">
-            <span className="papers-category-name">{categoryLabel}</span>
             {!isLoading && papers.length > 0 && (
               <span className="papers-count-badge">
                 {date

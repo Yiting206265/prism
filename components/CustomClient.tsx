@@ -87,7 +87,7 @@ export default function CustomClient() {
   async function findCollaborators() {
     if (profile.expertise.trim().length < 3 && profile.people.trim().length < 3) {
       setStatus('error');
-      setMessage('Type a person’s name, like Sarah Seager.');
+      setMessage('Type a person’s name, like Sara Seager.');
       return;
     }
     setFinding(true);
@@ -183,7 +183,7 @@ export default function CustomClient() {
             required
             maxLength={800}
             rows={4}
-            placeholder="Sara Seager, exoplanet atmospheres"
+            placeholder="Exoplanet atmospheres"
             value={profile.expertise}
             onChange={(e) => setField('expertise', e.target.value)}
           />
@@ -196,7 +196,7 @@ export default function CustomClient() {
             className="custom-input custom-textarea"
             maxLength={400}
             rows={2}
-            placeholder="Sara Seager, Josh Winn"
+            placeholder="Sara Seager"
             value={profile.people}
             onChange={(e) => setField('people', e.target.value)}
           />

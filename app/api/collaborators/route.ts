@@ -15,7 +15,7 @@ export async function POST(request: NextRequest) {
   const people = typeof record.people === 'string' ? record.people : '';
   const names = lookupNames(expertise, people);
   if (!names.length) {
-    return NextResponse.json({ error: 'Type a person’s name, like Sarah Seager.' }, { status: 400 });
+    return NextResponse.json({ error: 'Type a person’s name, like Sara Seager.' }, { status: 400 });
   }
 
   try {
